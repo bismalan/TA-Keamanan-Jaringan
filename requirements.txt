@@ -1,0 +1,6 @@
+streamlit>=1.46,<2
+Pillow>=11,<14
+numpy>=2,<3
+cryptography>=44,<52
+scikit-image>=0.25,<1
+pandas>=2.2,<3
