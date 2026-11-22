@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>SisipCitra — Secure Image Lab</title>
+  <link rel="stylesheet" href="/assets/vercel.css">
+</head>
+<body>
+<div class="page">
+  <div class="brand-bar">
+    <div class="brand"><span class="brand-mark">◈</span> SISIPCITRA</div>
+    <div class="brand-meta">SECURE IMAGE LAB / 2026</div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">KRIPTOGRAFI × STEGANOGRAFI</div>
+      <h1>Rahasia di balik<br><span>setiap piksel.</span></h1>
+      <p>Enkripsi pesanmu, sisipkan ke dalam gambar, lalu bagikan hasilnya sebagai PNG. Semua langkahnya bisa diuji dan diukur di satu tempat.</p>
+      <div class="hero-tags"><span>AES-GCM</span><span>LSB PNG</span><span>FULL PYTHON</span></div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-orbit"></div>
+      <div class="art-card">
+        <div class="art-card-top"><span>SISIPCITRA / PNG</span><span></span></div>
+        <div class="art-lock">◈</div>
+        <div class="art-bits"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="art-caption">ENCRYPTED DATA INSIDE</div>
+      </div>
+      <div class="art-float">● &nbsp; MESSAGE SECURED</div>
+    </div>
+  </section>
+
+  <nav class="mode-nav" aria-label="Fitur SisipCitra">
+    <a href="/?mode=encode" class="{{ 'active' if mode == 'encode' else '' }}">01&nbsp; SISIPKAN PESAN</a>
+    <a href="/?mode=decode" class="{{ 'active' if mode == 'decode' else '' }}">02&nbsp; BACA PESAN</a>
+    <a href="/?mode=evaluate" class="{{ 'active' if mode == 'evaluate' else '' }}">03&nbsp; EVALUASI</a>
+  </nav>
+
+  {% if mode == 'encode' %}
+  <div class="section-heading">
+    <div><div class="section-kicker">LANGKAH 01 / ENCODE</div><h2>Sisipkan pesan ke gambar.</h2>
+      <p>Pilih gambar, tulis pesan, dan buat frasa sandi. Pesan akan dienkripsi sebelum disisipkan.</p></div>
+    <div class="section-number">01</div>
+  </div>
+  <div class="workflow">
+    <div class="workflow-step"><b>01</b> PILIH GAMBAR PNG</div>
+    <div class="workflow-step"><b>02</b> TULIS PESAN &amp; KUNCI</div>
+    <div class="workflow-step"><b>03</b> UNDUH HASIL</div>
+  </div>
+  {% elif mode == 'decode' %}
+  <div class="section-heading"><div><div class="section-kicker">LANGKAH 02 / DECODE</div>
+    <h2>Temukan pesan tersembunyi.</h2><p>Unggah PNG hasil penyisipan dan masukkan frasa sandi yang sama.</p></div>
+    <div class="section-number">02</div></div>
+  {% else %}
+  <div class="section-heading"><div><div class="section-kicker">LANGKAH 03 / ANALYZE</div>
+    <h2>Ukur setiap perubahan.</h2><p>Jalankan 10 ukuran pesan pada gambar yang sama untuk melihat kualitas visual dan keberhasilan ekstraksi.</p></div>
+    <div class="section-number">03</div></div>
+  {% endif %}
+
+  {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+  {% if result %}<div class="notice success" role="status">{{ 'Pesan berhasil disisipkan.' if mode == 'encode' else 'Pesan berhasil dibaca.' if mode == 'decode' else '10 pengujian selesai.' }}</div>{% endif %}
+
+  <div class="content-grid">
+    <section class="form-card">
+      <div class="card-label">INPUT / {{ 'PESAN BARU' if mode == 'encode' else 'BACA PESAN' if mode == 'decode' else 'PERCOBAAN' }}</div>
+      {% if mode == 'encode' %}
+      <form action="/encode" method="post" enctype="multipart/form-data">
+        <label for="cover">Gambar sampul (PNG)</label>
+        <input id="cover" name="image" type="file" accept=".png,image/png" required>
+        <small>PNG palet warna dan abu-abu akan disiapkan otomatis. Maksimal 3 MB di Vercel.</small>
+        <label for="message">Pesan rahasia</label>
+        <textarea id="message" name="message" rows="5" placeholder="Tulis pesan yang akan disisipkan…" required></textarea>
+        <label for="encode-passphrase">Frasa sandi</label>
+        <input id="encode-passphrase" name="passphrase" type="password" autocomplete="new-password" required>
+        <button type="submit">ENKRIPSI &amp; SISIPKAN <span>→</span></button>
+      </form>
+      {% elif mode == 'decode' %}
+      <form action="/decode" method="post" enctype="multipart/form-data">
+        <label for="stego">Gambar hasil (PNG)</label>
+        <input id="stego" name="image" type="file" accept=".png,image/png" required>
+        <small>Gunakan PNG hasil asli. Penyuntingan atau konversi ke JPEG dapat merusak pesan.</small>
+        <label for="decode-passphrase">Frasa sandi</label>
+        <input id="decode-passphrase" name="passphrase" type="password" autocomplete="current-password" required>
+        <button type="submit">EKSTRAK &amp; DEKRIPSI <span>→</span></button>
+      </form>
+      {% else %}
+      <form action="/evaluate" method="post" enctype="multipart/form-data">
+        <label for="eval-image">Gambar sampul pengujian (PNG)</label>
+        <input id="eval-image" name="image" type="file" accept=".png,image/png" required>
+        <small>Sepuluh ukuran pesan diuji pada gambar yang sama. Maksimal 3 MB di Vercel.</small>
+        <label for="percent">Ukuran pesan terbesar</label>
+        <select id="percent" name="maximum_percent">
+          {% for value in [10,20,30,40,50,60,70,80,90] %}<option value="{{ value }}" {{ 'selected' if value == 50 else '' }}>{{ value }}% kapasitas gambar</option>{% endfor %}
+        </select>
+        <button type="submit">JALANKAN 10 PENGUJIAN <span>→</span></button>
+      </form>
+      {% endif %}
+    </section>
+
+    <aside>
+      <div class="card-label">{{ 'PREVIEW / GAMBAR' if mode != 'evaluate' else 'APA YANG DIUKUR?' }}</div>
+      {% if mode == 'encode' and result %}
+      <div class="preview-pair">
+        <figure><img src="data:image/png;base64,{{ result.cover_preview }}" alt="Gambar asli"><figcaption>SEBELUM</figcaption></figure>
+        <figure><img src="data:image/png;base64,{{ result.stego_preview }}" alt="Gambar sesudah penyisipan"><figcaption>SESUDAH</figcaption></figure>
+      </div>
+      {% elif mode == 'decode' and result %}
+      <figure class="single-preview"><img src="data:image/png;base64,{{ result.preview }}" alt="Gambar berisi pesan"><figcaption>GAMBAR BERISI PESAN</figcaption></figure>
+      {% elif mode == 'evaluate' %}
+      <div class="info-card"><span class="mini-label">10 PESAN / 1 GAMBAR</span>
+        <h3>Bandingkan dan verifikasi.</h3><p>Setiap hasil disimpan sebagai PNG, lalu dibaca kembali untuk memastikan pesan pulih tepat sama.</p>
+        <div class="rule"></div><p><strong>PSNR</strong> menunjukkan tingkat perubahan piksel. <strong>SSIM</strong> mengukur kemiripan struktur gambar.</p></div>
+      {% else %}
+      <div class="preview-empty"><div class="preview-glyph">◈</div><div>
+        <h3>{{ 'Gambar akan tampil di sini.' if mode == 'encode' else 'Pesan menunggu untuk dibuka.' }}</h3>
+        <p>{{ 'Unggah PNG untuk membuat gambar berisi pesan.' if mode == 'encode' else 'Unggah PNG hasil untuk melihat pesan tersembunyi.' }}</p>
+        </div><div class="preview-bottom">{{ 'PNG / RGB / LSB' if mode == 'encode' else 'EXTRACT / AUTHENTICATE / DECRYPT' }}</div></div>
+      {% endif %}
+    </aside>
+  </div>
+
+  {% if mode == 'encode' and result %}
+  <section class="result-panel"><div class="section-kicker">OUTPUT / BERHASIL</div><h3>Gambar siap diunduh.</h3>
+    <div class="metrics"><div><span>PESAN</span><strong>{{ result.message_bytes }} byte</strong></div>
+      <div><span>KAPASITAS</span><strong>{{ result.capacity_bytes }} byte</strong></div>
+      <div><span>PSNR</span><strong>{{ result.psnr }} dB</strong></div>
+      <div><span>SSIM</span><strong>{{ result.ssim }}</strong></div></div>
+    <a class="download" href="data:image/png;base64,{{ result.download_png }}" download="sisipcitra-hasil.png">UNDUH PNG BERISI PESAN ↓</a>
+  </section>
+  {% elif mode == 'decode' and result %}
+  <section class="result-panel"><div class="section-kicker">OUTPUT / PESAN TERBUKA</div><h3>Pesan hasil dekripsi</h3>
+    <pre class="message-output">{{ result.message }}</pre></section>
+  {% elif mode == 'evaluate' and result %}
+  <section class="result-panel"><div class="section-kicker">HASIL / ANALISIS</div><h3>Sepuluh percobaan selesai.</h3>
+    <div class="metrics"><div><span>PERCOBAAN</span><strong>10</strong></div>
+      <div><span>PESAN PULIH</span><strong>{{ result.recovered }}/10</strong></div>
+      <div><span>SSIM RATA-RATA</span><strong>{{ result.average_ssim }}</strong></div></div>
+    <div class="table-scroll"><table><thead><tr><th>No.</th><th>Pesan</th><th>Data tertanam</th><th>Kapasitas</th><th>PSNR</th><th>SSIM</th><th>Terbaca</th></tr></thead>
+      <tbody>{% for row in result.rows %}<tr><td>{{ row['Percobaan'] }}</td><td>{{ row['Pesan (byte)'] }} B</td>
+        <td>{{ row['Data tertanam (byte)'] }} B</td><td>{{ row['Kapasitas terpakai (%)'] }}%</td>
+        <td>{{ row['PSNR (dB)'] }} dB</td><td>{{ row['SSIM'] }}</td><td>{{ 'Ya' if row['Pesan cocok'] else 'Tidak' }}</td></tr>{% endfor %}</tbody></table></div>
+    <div class="chart-grid">
+      <div class="chart-card"><h4>PSNR / UKURAN PESAN</h4>
+        {% for point in result.charts %}<div class="bar-row"><span>{{ point.size }} B</span><div class="bar-track"><i style="width:{{ point.psnr_width }}%"></i></div><em>{{ point.psnr }}</em></div>{% endfor %}
+      </div>
+      <div class="chart-card"><h4>SSIM / UKURAN PESAN</h4>
+        {% for point in result.charts %}<div class="bar-row"><span>{{ point.size }} B</span><div class="bar-track"><i style="width:{{ point.ssim_width }}%"></i></div><em>{{ point.ssim }}</em></div>{% endfor %}
+      </div>
+    </div>
+    <a class="download" href="data:text/csv;base64,{{ result.csv_data }}" download="sisipcitra-evaluasi.csv">UNDUH HASIL CSV ↓</a>
+  </section>
+  {% endif %}
+
+  <footer class="footer-note"><strong>SISIPCITRA / SECURE IMAGE LAB</strong><br>
+    Prototipe pembelajaran. Enkripsi melindungi isi pesan; LSB menyembunyikan keberadaannya dalam PNG, tetapi tidak tahan terhadap penyuntingan gambar atau konversi ke JPEG.
+  </footer>
+</div>
+</body>
+</html>
