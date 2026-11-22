@@ -15,7 +15,7 @@ Python 3.12 direkomendasikan. Dari folder proyek ini:
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
 ```
 
 Buka alamat lokal yang ditampilkan Streamlit (biasanya `http://localhost:8501`). Untuk pengujian inti:
@@ -23,6 +23,20 @@ Buka alamat lokal yang ditampilkan Streamlit (biasanya `http://localhost:8501`).
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+
+## Publikasi online
+
+Proyek ini dibuat dengan Streamlit. Vercel membaca `app.py` sebagai entrypoint ASGI/WSGI dan meminta variabel `app`, sedangkan file ini adalah skrip Streamlit yang dijalankan oleh `streamlit run`. Menambahkan variabel `app` kosong tidak akan menjalankan UI Streamlit.
+
+Untuk mempublikasikan versi Streamlit tanpa mengubah aplikasi:
+
+1. Unggah folder proyek ke sebuah repositori GitHub. Sertakan `app.py`, `assets/`, `core/`, `requirements.txt`, dan `.streamlit/config.toml`. Folder `.venv/` tidak perlu diunggah.
+2. Buka [Streamlit Community Cloud](https://share.streamlit.io/), pilih **Create app**, lalu pilih repositori, branch, dan entrypoint `app.py`.
+3. Gunakan Python 3.12 di pengaturan deploy. Setelah proses selesai, buka URL `*.streamlit.app` yang diberikan.
+
+Konfigurasi `.streamlit/config.toml` sengaja tidak mengunci alamat server ke `127.0.0.1` agar bisa diakses di layanan cloud. Untuk menjalankan hanya di komputer sendiri, gunakan opsi `--server.address 127.0.0.1` pada perintah lokal di atas. Jika ingin tetap memakai Vercel, antarmuka perlu dibangun ulang sebagai aplikasi ASGI/WSGI yang didukung Vercel; modul algoritma dalam `core/` masih dapat digunakan kembali.
+
+Pada server publik, gambar dan frasa sandi yang dimasukkan melalui browser diproses di server. Gunakan data contoh untuk demonstrasi publik.
 
 ## Format data tersembunyi
 
